@@ -112,9 +112,10 @@ def train_one_epoch(model, loader, loss_fn, optimizer, scheduler, scaler, device
 
 
 @torch.no_grad()
-def evaluate(model, dataset, tile: int, device, use_amp: bool, max_images: int | None = None) -> MultilabelIoU:
+def evaluate(model, dataset, tile: int, device, use_amp: bool, max_images: int | None = None,
+             threshold: float = 0.5) -> MultilabelIoU:
     """Predice las fotos completas de un grupo (val/test) y acumula el IoU. No ajusta nada."""
-    metric = MultilabelIoU(NUM_CLASSES)
+    metric = MultilabelIoU(NUM_CLASSES, threshold)
     n = len(dataset) if not max_images else min(max_images, len(dataset))
     for i in tqdm(range(n), desc="validando", leave=False):
         image, target, _ = dataset[i]

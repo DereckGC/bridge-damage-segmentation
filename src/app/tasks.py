@@ -83,4 +83,31 @@ TASKS = [
         "ask": ["resume"],
         "advanced": ["epochs", "config", "allow_cpu"],
     },
+    {
+        "title": "Evaluar el modelo (nota final en test)",
+        "description": [
+            "Mide el modelo entrenado (models/best.pt) con fotos que no usó para aprender:",
+            "IoU de cada clase y mIoU. Usa 'test' para la nota final que se reporta (una sola",
+            "vez, cuando ya no vayas a cambiar el modelo) o 'val' para comparar.",
+            "Guarda la tabla en outputs/evaluation/.",
+        ],
+        "action": "evaluate",
+        "fixed": {},
+        "note": "Solo lectura: no modifica el modelo.",
+        "ask": ["split"],
+        "advanced": ["max_images", "checkpoint", "config"],
+    },
+    {
+        "title": "Detectar daños en fotos (ver predicciones)",
+        "description": [
+            "Usa el modelo entrenado y guarda las imágenes en outputs/predictions/.",
+            "Con test o val: foto | anotación real | predicción, para comparar a ojo.",
+            "Con una carpeta de fotos nuevas (p. ej. inputs/sin_anotar): foto | predicción.",
+            "También guarda resumen.csv con el % del área que ocupa cada daño detectado.",
+        ],
+        "action": "predict",
+        "fixed": {},
+        "ask": ["source", "n"],
+        "advanced": ["name", "checkpoint", "config"],
+    },
 ]

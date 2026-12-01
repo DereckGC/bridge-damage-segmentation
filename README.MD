@@ -44,6 +44,9 @@ concreto: grietas, eflorescencias, óxido, desprendimientos, armadura expuesta, 
 │   │   ├── augmentations.py     # aumentaciones y normalización
 │   │   ├── losses.py            # pérdida BCE + Dice
 │   │   └── trainer.py           # ciclo de entrenamiento y validación
+│   ├── prediction/              # usar el modelo ya entrenado
+│   │   ├── evaluate.py          #   nota en test (o val): IoU por clase y mIoU
+│   │   └── predict.py           #   detectar daños en fotos y dibujar el resultado
 │   └── utils/                   # funciones genéricas (config, archivos, imágenes,
 │                                #   máscaras, etiquetas, dibujo, métricas, consola)
 ├── requirements.txt
@@ -59,9 +62,9 @@ Carpetas que se crean al usar el proyecto (**no se suben a git**, ver `.gitignor
 | `data/processed/` | Fotos reducidas y máscaras `.npz`, listas para entrenar |
 | `models/` | `best.pt`, `last.pt` y `log.csv` |
 | `inputs/` | Fotos a analizar (incluye `sin_anotar/`) |
-| `outputs/` | Imágenes de revisión y resultados |
+| `outputs/` | Revisión de máscaras (`check_masks/`), evaluación (`evaluation/`) y predicciones (`predictions/`) |
 
-Flujo: `dataset/` → **convertir** → `data/raw/` → **generar máscaras** → `data/processed/` → **entrenar** → `models/best.pt`
+Flujo: `dataset/` → **convertir** → `data/raw/` → **generar máscaras** → `data/processed/` → **entrenar** → `models/best.pt` → **evaluar / detectar** → `outputs/`
 
 ---
 
@@ -145,6 +148,8 @@ paso a paso (Enter = valor sugerido):
 | 3. Generar las máscaras | Reduce las fotos y crea las máscaras de 19 capas en `data/processed` |
 | 4. Revisar las máscaras | Dibuja las máscaras sobre las fotos en `outputs/check_masks` (opcional: con aumentaciones) |
 | 5. Entrenar el modelo | Entrena, valida cada época y guarda `models/best.pt`. Se puede interrumpir y retomar |
+| 6. Evaluar el modelo | Nota final en `test` (o `val`): IoU por clase y mIoU, guardados en `outputs/evaluation/` |
+| 7. Detectar daños en fotos | Dibuja las predicciones en `outputs/predictions/` (con `test`/`val`, junto a la anotación real) |
 
 También se puede usar con comandos (`python src/main.py <accion> -h` muestra los parámetros):
 
@@ -154,6 +159,9 @@ python src/main.py convert --src dataset/voxel51 --copy
 python src/main.py prepare
 python src/main.py visualize --split train --n 10 [--augmented]
 python src/main.py train [--epochs N] [--resume]
+python src/main.py evaluate [--split test|val] [--checkpoint models/best.pt]
+python src/main.py predict --source test --n 10
+python src/main.py predict --source inputs/sin_anotar --n 20
 ```
 
 Antes de ejecutar, cada acción se **valida** (rutas, config, máscaras completas, PyTorch y GPU) y
@@ -192,6 +200,20 @@ El resto de claves está comentado en el propio archivo.
 - `best.pt`: el modelo con mejor mIoU en val (unos 150 MB con `convnext_tiny`).
 - `last.pt`: estado completo de la última época, para retomar (unos 450 MB).
 - `log.csv`: una fila por época con pérdida, mIoU, IoU por clase y tiempo.
+
+### Ver los resultados
+
+1. **Tabla final del entrenamiento:** al terminar se imprime el IoU por clase del mejor modelo (en val).
+2. **Evolución:** abre `models/log.csv` (p. ej. en Excel) y grafica `train_loss` y `val_mIoU` por época.
+   Si la pérdida sigue bajando pero el mIoU de val se estanca, el modelo empieza a memorizar.
+3. **Nota final** (opción 6 o `evaluate`): mide `best.pt` en `test`, el grupo que no se usó para
+   ninguna decisión. Es el número que se reporta. Úsalo cuando ya no vayas a cambiar el modelo.
+   Resultado en `outputs/evaluation/test_iou.csv` (IoU, TP, FP y FN por clase).
+4. **Predicciones a la vista** (opción 7 o `predict`): con `test` o `val` genera
+   `foto | anotación real | predicción` para ver *cómo* se equivoca el modelo; con una carpeta de
+   fotos nuevas genera `foto | predicción`. En ambos casos `resumen.csv` indica el % del área de la
+   foto que ocupa cada daño detectado. El umbral y el tamaño mínimo de mancha están en
+   `predict.threshold` y `predict.min_area` del config.
 
 ---
 

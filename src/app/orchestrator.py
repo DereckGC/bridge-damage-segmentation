@@ -114,6 +114,16 @@ class Orchestrator:
         from data_prep import visualize
         visualize.run(cfg, split=split, n=n, name=name, augmented=augmented)
 
+    def _run_evaluate(self, cfg, config, split, checkpoint, max_images):
+        from prediction import evaluate
+        print(f"Config: {config}")
+        evaluate.run(cfg, split=split, checkpoint=checkpoint, max_images=max_images)
+
+    def _run_predict(self, cfg, config, source, n, name, checkpoint):
+        from prediction import predict
+        print(f"Config: {config}")
+        predict.run(cfg, source=source, n=n, name=name, checkpoint=checkpoint)
+
     def _run_train(self, cfg, config, epochs, resume, allow_cpu):
         from training import trainer
         print(f"Config: {config}")

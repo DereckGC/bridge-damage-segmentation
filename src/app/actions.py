@@ -98,6 +98,43 @@ ACTIONS = {
                  prompt="¿Permitir entrenar sin GPU? (solo para pruebas, es muy lento)"),
         ],
     },
+    "evaluate": {
+        "help": "Mide el modelo entrenado en test (nota final) o val: IoU por clase y mIoU.",
+        "args": [
+            dict(name="config", flag="--config", type=str, default=DEFAULT_CONFIG,
+                 help="archivo de configuración",
+                 prompt="Archivo de configuración"),
+            dict(name="split", flag="--split", type=str, default="test", choices=["test", "val"],
+                 help="grupo a evaluar: test (nota final) o val",
+                 prompt="Grupo a evaluar"),
+            dict(name="checkpoint", flag="--checkpoint", type=str, default=None,
+                 help="modelo a evaluar (por defecto, best.pt de paths.models)",
+                 prompt="Modelo a usar (Enter = models/best.pt)"),
+            dict(name="max_images", flag="--max-images", type=int, default=None,
+                 help="evaluar solo N fotos (para pruebas rápidas)",
+                 prompt="Evaluar solo N fotos (Enter = todas)"),
+        ],
+    },
+    "predict": {
+        "help": "Detecta daños en fotos con el modelo entrenado y guarda las imágenes en outputs/predictions.",
+        "args": [
+            dict(name="config", flag="--config", type=str, default=DEFAULT_CONFIG,
+                 help="archivo de configuración",
+                 prompt="Archivo de configuración"),
+            dict(name="source", flag="--source", type=str, default="test",
+                 help="test, val o una carpeta de fotos (p. ej. inputs/sin_anotar)",
+                 prompt="Fotos a analizar: test, val o una carpeta (p. ej. inputs/sin_anotar)"),
+            dict(name="n", flag="--n", type=int, default=10,
+                 help="cuántas fotos al azar",
+                 prompt="Cuántas fotos analizar"),
+            dict(name="name", flag="--name", type=str, default=None,
+                 help="una foto concreta (nombre, con o sin extensión)",
+                 prompt="Una foto concreta (Enter = al azar)"),
+            dict(name="checkpoint", flag="--checkpoint", type=str, default=None,
+                 help="modelo a usar (por defecto, best.pt de paths.models)",
+                 prompt="Modelo a usar (Enter = models/best.pt)"),
+        ],
+    },
 }
 
 

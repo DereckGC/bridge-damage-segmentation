@@ -36,6 +36,13 @@ def draw_legend(img: np.ndarray, items: list[tuple[str, tuple]], start_y: int = 
         y += 28
 
 
+def add_title(img: np.ndarray, text: str, height: int = 36) -> np.ndarray:
+    """Devuelve una imagen nueva con una franja oscura y un título encima (p. ej. "Predicción")."""
+    bar = np.full((height, img.shape[1], 3), 30, dtype=np.uint8)
+    cv2.putText(bar, text, (10, height - 11), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2, cv2.LINE_AA)
+    return np.concatenate([bar, img], axis=0)
+
+
 def side_by_side(*images: np.ndarray, gap: int = 8) -> np.ndarray:
     """Une imágenes del mismo alto en una fila, separadas por una franja blanca."""
     h = images[0].shape[0]

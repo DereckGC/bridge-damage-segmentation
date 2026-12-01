@@ -33,6 +33,17 @@ def training_summary(models_dir: Path) -> str:
     return f"mejor val mIoU {float(best['val_mIoU']):.3f} (época {best['epoch']} de {rows[-1]['epoch']} entrenadas)"
 
 
+def evaluation_summary(outputs_dir: Path) -> str | None:
+    """mIoU de test guardado por la acción evaluate (outputs/evaluation/test_iou.csv), o None."""
+    import csv
+    try:
+        with open(outputs_dir / "evaluation" / "test_iou.csv", encoding="utf-8") as f:
+            row = next((r for r in csv.reader(f) if r and r[0] == "mIoU"), None)
+    except OSError:
+        return None
+    return f"test mIoU {float(row[1]):.3f}" if row else None
+
+
 def project_status() -> tuple[list[tuple[str, str, str]], str]:
     """Devuelve las líneas de estado [(marca, título, detalle)] y una sugerencia de siguiente paso."""
     paths = project_paths()
@@ -43,6 +54,7 @@ def project_status() -> tuple[list[tuple[str, str, str]], str]:
     has_model = (paths["models"] / "best.pt").is_file()
     has_last = (paths["models"] / "last.pt").is_file()
     total_raw, total_masks = sum(raw_counts.values()), sum(mask_counts.values())
+    evaluation = evaluation_summary(paths["outputs"])
 
     # Máscaras: completas solo si cada grupo tiene tantas máscaras como fotos en data/raw.
     masks_complete = total_raw > 0 and all(mask_counts[s] >= raw_counts[s] for s in SPLITS)
@@ -61,6 +73,7 @@ def project_status() -> tuple[list[tuple[str, str, str]], str]:
          " | ".join(f"{s} {n}" for s, n in raw_counts.items())),
         (mask_mark, "Máscaras generadas", mask_detail),
         (DONE if has_model else (PARTIAL if has_last else TODO), "Modelo entrenado", training_summary(paths["models"])),
+        (DONE if evaluation else TODO, "Evaluado en test", evaluation or "todavía no"),
     ]
     if not datasets and not total_raw:
         hint = f"Descarga un dataset en {paths['downloads']}/ (ver README)."
@@ -73,6 +86,7 @@ def project_status() -> tuple[list[tuple[str, str, str]], str]:
         hint = ("Hay un entrenamiento sin terminar: opción 5 y responde sí a retomar." if has_last else
                 "Opción 4 para revisar las máscaras a ojo y luego la 5 para entrenar.")
     else:
-        hint = ("Modelo entrenado (si se interrumpió, opción 5 y retomar). "
-                "Siguiente: detectar daños en fotos nuevas (próximamente).")
+        hint = ("Modelo entrenado. Opción 7 para ver sus predicciones sobre fotos y, cuando ya no vayas "
+                "a cambiarlo, la 6 para la nota final en test." if not evaluation else
+                "Opción 7 para detectar daños en fotos nuevas (p. ej. inputs/sin_anotar).")
     return lines, hint
