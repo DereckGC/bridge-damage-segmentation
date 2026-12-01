@@ -13,10 +13,6 @@
 import sys
 from pathlib import Path
 
-# Los módulos se importan entre sí por nombre (from classes import ...), así que la carpeta
-# donde viven debe estar en el path. Funciona tanto si este archivo está en src/ como en la raíz.
-# Va FUERA del `if __name__ == "__main__"` a propósito: en Windows, los procesos en paralelo de
-# prepare_data vuelven a importar este archivo y también necesitan encontrar los módulos.
 _here = Path(__file__).resolve().parent
 _src = _here if (_here / "app").is_dir() else _here / "src"
 sys.path.insert(0, str(_src))

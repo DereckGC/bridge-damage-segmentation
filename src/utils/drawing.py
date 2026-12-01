@@ -3,7 +3,7 @@ import cv2
 import numpy as np
 
 
-def overlay_mask(img: np.ndarray, mask: np.ndarray, colors, class_names, alpha: float = 0.5) -> np.ndarray:
+def overlay_mask(img: np.ndarray, mask: np.ndarray, colors, class_names, alpha: float = 0.2) -> np.ndarray:
     """Pinta cada capa de la máscara con el color de su clase, con su contorno y una leyenda.
 
     img:   foto RGB (H, W, 3) uint8
